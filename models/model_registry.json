@@ -1,0 +1,64 @@
+{
+  "active_version": "v1.0",
+  "feature_columns": [
+    "imar_durumu",
+    "m2",
+    "kaks_emsal",
+    "gabari",
+    "tapu_durumu",
+    "kimden",
+    "ndvi_mean",
+    "ndbi_mean",
+    "mndwi_mean",
+    "viirs_light",
+    "elevation",
+    "slope_deg",
+    "land_cover",
+    "builtup_ratio",
+    "builtup_chg",
+    "dist_center",
+    "dist_road",
+    "dist_transit",
+    "dist_school",
+    "dist_hosp",
+    "dist_park",
+    "dist_water"
+  ],
+  "numeric_columns": [
+    "m2",
+    "kaks_emsal",
+    "gabari",
+    "ndvi_mean",
+    "ndbi_mean",
+    "mndwi_mean",
+    "viirs_light",
+    "elevation",
+    "slope_deg",
+    "builtup_ratio",
+    "builtup_chg",
+    "dist_center",
+    "dist_road",
+    "dist_transit",
+    "dist_school",
+    "dist_hosp",
+    "dist_park",
+    "dist_water"
+  ],
+  "categorical_columns": [
+    "imar_durumu",
+    "tapu_durumu",
+    "kimden",
+    "land_cover"
+  ],
+  "history": [
+    {
+      "version": "v1.0",
+      "timestamp": "2026-12-13 23:44:42",
+      "model_name": "Random Forest / Ayarlanmış / Doğrudan",
+      "n_samples": 362,
+      "r2_spatial_cv": 0.1893,
+      "rmse_tl_m2": 4382.9,
+      "mae_tl_m2": 1916.63
+    }
+  ]
+}

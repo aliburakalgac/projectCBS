@@ -1,0 +1,79 @@
+# Karar Destek için CBS ve Makine Öğrenmesi Tabanlı Arsa Değerleme Sistemi
+
+**Ders:** CME434 / BSM419 Coğrafi Bilgi Sistemleri, Bilgisayar Mühendisliği Bölümü, Karabük Üniversitesi
+
+<!-- TESLIM_BILGILERI_BASLA -->
+
+**Danışman:** Dr. Öğr. Üyesi Sohaib K. M. Abujayyab
+
+Ekip bilgileri ve yayın bağlantıları proje ayarları tamamlandığında eklenecek.
+
+<!-- TESLIM_BILGILERI_BITIR -->
+
+## Proje Özeti
+
+Bu proje, Karabük ilinde **tarla ve arsa** ilanlarının birim fiyatını (`TL/m²`) tahmin eden ve bu tahminlerden **Arazi Fiyat Endeksi** (medyan = 100) üreten bir CBS karar destek sistemi sunar. Sistem:
+
+- **Arazi Alıcıları** için ±%15 makul fiyat kontrolü (*Ucuz / Makul / Pahalı*) ve bütçe/imar bazlı fırsat araması,
+- **Değerleme Uzmanları** için SHAP açıklamalı mekânsal regresyon çıktıları,
+- **Belediyeler ve Vergilendirme** için 60 m ızgara ve mahalle bazlı Arazi Fiyat Endeksi haritaları,
+- **Kamulaştırma ve Planlama** için etkileşimli senaryo simülasyonu (*emsal değişikliği, yeni metro/toplu taşıma durağı veya park ekleme*) sağlar.
+
+> **Yasal Uyarı:** Bu sistemden üretilen tüm değerleme tahminleri yalnızca akademik ve yol gösterici karar destek amaçlıdır; lisanslı bir gayrimenkul değerleme uzmanının resmî ekspertizi değildir.
+
+---
+
+## Veri ve gizlilik
+
+İlan verisi ders yönergesi uyarınca elle toplanır. Ham Excel ve özel ilan referansı eki `data/raw/` altında kalır. GitHub ve Zenodo paketi yalnızca anonim veri, türetilmiş öznitelikler ve çalıştırmak için gerekli yerel katmanları içerir. Uygulama üzerinden yeniden eğitim, yükleyenin oturumunda çalışır.
+
+## Kurulum ve tekrar üretim
+
+Python 3.13 ile doğrulanan yerel kurulum:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Anonim veri, model ve yerel harita katmanlarıyla hazırlanmış sürümü çalıştırmak için:
+
+```bash
+python -m streamlit run app/app.py
+```
+
+Çalışma alanı ve ekip bilgileri `config/project_config.yaml` dosyasındadır. Ham verilere yetkili ekip, yerel veri hattını şu sırada tekrar çalıştırır:
+
+```bash
+python scripts/prepare_final.py osm
+python scripts/prepare_final.py gee
+# Üretilen gee/gee_hazir.js dosyasını Earth Engine Code Editor'da çalıştırın.
+# GeoTIFF dosyalarını data/rasters/ altına ve manuel çalışma kitabını data/raw/ altına koyun.
+# İlan ve Sentinel-2 tarihlerini config/project_config.yaml dosyasına girin.
+python scripts/prepare_final.py run
+python scripts/prepare_final.py metadata
+python scripts/prepare_final.py audit --before-release
+# Canlı bağlantı ve DOI ayarlara eklendikten sonra:
+python scripts/prepare_final.py metadata
+python scripts/prepare_final.py audit
+```
+
+- Earth Engine kodu OSM çalışma alanını kullanır. Dışa aktarılan görüntüler modelin girdisidir. OSM verisi © OpenStreetMap katkıcılarıdır.
+- Ham kayıtların varsayılan konumu `data/raw/ilan_toplama_sablonu.xlsx`. Diğer bir dosya için `run --input DOSYA` kullanılabilir.
+- İlk kayıtları 300 ilan veya uydu dosyaları hazır olmadan kontrol etmek için `python scripts/prepare_final.py ilan-kontrol` çalıştırın. Komut dosya yazmadan sorunlu satırları bildirir. Yerel sınır ve su katmanları mevcutsa konumu da kontrol eder.
+- Başlangıç veri paketi `data/processed/`, `data/rasters/`, `data/vectors/` ve güvenilir `models/` dosyalarını birlikte içermelidir. Kurulum dışındaki Web CBS çalışması yerel dosyalara dayanır. Çevrimiçi OSM altlığı isteğe bağlıdır. Leaflet ve jQuery uygulamayla birlikte gelir.
+- Eğitim, dış mekânsal bloklarda model karşılaştırır ve iç bloklarda hiperparametre seçer. Haritadaki tahminler ilan fiyatı düzeyindedir. Izgarada sabit referans parsel profili kullanılır.
+- Analiz betikleri sırasıyla hazırlığı, OSM/GEE örneklemesini, Global Moran I ve LISA’yı, model karşılaştırması ve SHAP’ı, 60 m tahmin ve endeks haritalarını ve nihai raporu üretir. `grid_features_30m.parquet`, `grid_predictions_30m.tif` ve `price_index_30m.tif` dosyalarının çözünürlüğü 60 m’dir. Defterler ara sonuçları incelemek için `notebooks/` altındadır.
+- Öğrenci adları, bağlantılar ve DOI ayarlara girildikten sonra `metadata` README, Zenodo ve raporu eşitler. `audit` son paket denetimidir ve teslim bileşenleri eksikse hata verir.
+
+## Web CBS yayını
+
+[Streamlit Community Cloud](https://share.streamlit.io/) üzerinden `aliburakalgac/projectCBS` deposunu, `main` dalını ve `app/app.py` giriş dosyasını seçin. **Advanced settings** bölümünde Python 3.13 seçin ve **Deploy** düğmesine basın. Uygulama, depoda bulunan anonim model ve veri dosyalarını kullanır. Yayın açıldığında bağlantısını `config/project_config.yaml` dosyasına ekleyin.
+
+## Yerel testler
+
+```bash
+python tests/test_offline_and_features.py
+python tests/test_pipeline_integration.py
+```
+
+Entegrasyon testi sentetik parselleri ve harita girdilerini geçici klasörde üretir. Earth Engine ve OSM dışa aktarımları gerçek alan için ayrı doğrulanır.

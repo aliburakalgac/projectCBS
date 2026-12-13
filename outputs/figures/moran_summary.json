@@ -1,0 +1,28 @@
+{
+  "n_points": 362,
+  "weights": "KNN (k=8, row-standardized)",
+  "unit_tl_m2": {
+    "morans_I": 0.2072,
+    "expected_I": -0.0028,
+    "z_sim": 9.4223,
+    "p_sim": 0.001
+  },
+  "log1p_unit_tl_m2": {
+    "morans_I": 0.4489,
+    "expected_I": -0.0028,
+    "z_sim": 18.1013,
+    "p_sim": 0.001
+  },
+  "distance_band_sensitivity": {
+    "threshold_m": 8831.7,
+    "morans_I": 0.1047,
+    "p_sim": 0.002
+  },
+  "lisa_cluster_counts": {
+    "Anlamsız (p ≥ 0.05)": 211,
+    "Düşük-Düşük (LL)": 93,
+    "Yüksek-Yüksek (HH)": 38,
+    "Düşük-Yüksek (LH)": 19,
+    "Yüksek-Düşük (HL)": 1
+  }
+}

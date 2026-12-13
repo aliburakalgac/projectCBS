@@ -1,0 +1,25 @@
+{
+  "title": "Karar Destek için CBS ve Makine Öğrenmesi Tabanlı Arsa Değerleme Sistemi (BSM419 / CME434 Coğrafi Bilgi Sistemleri)",
+  "upload_type": "software",
+  "description": "Karabük Üniversitesi Bilgisayar Mühendisliği Bölümü BSM419 / CME434 Coğrafi Bilgi Sistemleri final projesi. Danışman: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab. Türkiye'de seçilen çalışma alanında CBS, uzaktan algılama (Google Earth Engine), OpenStreetMap erişilebilirlik öznitelikleri ve makine öğrenmesi (Random Forest, XGBoost, LightGBM, SHAP) tabanlı arsa değerleme ve etkileşimli Web CBS Karar Destek Sistemi.",
+  "creators": [
+    {
+      "name": "Soyad, Öğrenci 1 Ad",
+      "affiliation": "Karabük Üniversitesi, Bilgisayar Mühendisliği Bölümü"
+    }
+  ],
+  "keywords": [
+    "GIS",
+    "Coğrafi Bilgi Sistemleri",
+    "Land Valuation",
+    "Arsa Değerleme",
+    "Machine Learning",
+    "Google Earth Engine",
+    "Spatial Autocorrelation",
+    "SHAP",
+    "Web GIS",
+    "Karabük Üniversitesi"
+  ],
+  "license": "MIT",
+  "notes": "Danışman: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab"
+}

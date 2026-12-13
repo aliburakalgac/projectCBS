@@ -1,0 +1,64 @@
+# ============================================================
+# BSM419 / CME434 Coğrafi Bilgi Sistemleri - Merkezi Proje Ayarları
+# Bu dosyadaki bilgiler Web CBS, Rapor, README ve Zenodo çıktılarında
+# tek kaynak olarak kullanılır.
+# ============================================================
+
+project:
+  title: "Karar Destek için CBS ve Makine Öğrenmesi Tabanlı Arsa Değerleme Sistemi"
+  course_code_primary: "BSM419"
+  course_code_secondary: "CME434"
+  course_name: "Coğrafi Bilgi Sistemleri"
+  department: "Bilgisayar Mühendisliği Bölümü"
+  university: "Karabük Üniversitesi"
+  advisor: "Danışman: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab"
+  advisor_name_only: "Dr. Öğr. Üyesi Sohaib K. M. Abujayyab"
+  deadline: "2026-12-20"
+  disclaimer: >-
+    Yasal Uyarı: Bu sistemden üretilen arsa değer tahminleri ve fiyat endeksleri
+    yalnızca akademik karar destek ve yol gösterme amaçlıdır; SPK lisanslı bir
+    gayrimenkul değerleme uzmanının resmî ekspertiz raporu yerine geçmez.
+
+# En fazla 4 üye (Ad Soyad ve Öğrenci No bilgilerini buradan güncelleyin)
+team_members:
+  - name: "Öğrenci 1 Ad Soyad"
+    student_id: "0000000000"
+    role: "Veri & Kalite Sorumlusu"
+  # Diğer grup üyeleri varsa aşağıdaki satırların başındaki # işaretini kaldırın:
+  # - name: "Öğrenci 2 Ad Soyad"
+  #   student_id: "0000000000"
+  #   role: "Uzaktan Algılama & CBS Sorumlusu"
+  # - name: "Öğrenci 3 Ad Soyad"
+  #   student_id: "0000000000"
+  #   role: "Makine Öğrenmesi & Haritalama Sorumlusu"
+  # - name: "Öğrenci 4 Ad Soyad"
+  #   student_id: "0000000000"
+  #   role: "Web CBS & Yayın Sorumlusu"
+
+# Çalışma alanı Karabük ilinin tamamı.
+study_area:
+  country: "Türkiye"
+  province: "Karabük"
+  district: "İl geneli"
+  osm_query:
+    state: "Karabük"
+    country: "Türkiye"
+  crs_geographic: "EPSG:4326"
+  crs_projected: "EPSG:32636"
+  grid_resolution_m: 60
+  listing_publication_start: "2026-10-13"
+  listing_publication_end: "2026-12-13"
+  listing_collection_start: "2026-12-05"
+  listing_collection_end: "2026-12-13"
+  sentinel2_image_date: "2026-06-02 – 2026-10-25 (112 sahne, medyan kompozit)"
+
+modeling:
+  random_state: 42
+  target_column: "unit_tl_m2"
+  spatial_cv_folds: 5
+  fair_price_tolerance_pct: 15.0    # ±%15 -> Ucuz / Makul / Pahalı eşiği
+
+links:
+  github_repo: "https://github.com/aliburakalgac/projectCBS"
+  zenodo_doi: "10.5281/zenodo.XXXXXXX"
+  live_app_url: "https://huggingface.co/spaces/KULLANICI_ADI/arsa-degerleme-cbs"

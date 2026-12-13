@@ -1,0 +1,22 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "ilan_tarihi": "2026-11-20",
+        "imar_durumu": "Konut",
+        "m2": 500,
+        "fiyat_tl": 2600000,
+        "kaks_emsal": 0.30,
+        "gabari": 6.50,
+        "tapu_durumu": "Müstakil Tapulu",
+        "kimden": "Sahibinden"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [32.694210, 41.250120]
+      }
+    }
+  ]
+}

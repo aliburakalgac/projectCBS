@@ -1,0 +1,21 @@
+{
+  "source": "OpenStreetMap (via OSMnx / Overpass API)",
+  "query": {
+    "state": "Karabük",
+    "country": "Türkiye"
+  },
+  "download_date": "2026-12-13 22:31",
+  "crs_projected": "EPSG:32636",
+  "feature_counts": {
+    "city_center": 68,
+    "main_roads": 473,
+    "transit": 54,
+    "schools": 51,
+    "hospitals": 53,
+    "parks": 68,
+    "water": 230,
+    "water_mask_polygons": 31
+  },
+  "vector_download_method": "Overpass API combined bounding-box extract, processed with OSMnx and clipped to the study area or 2 km buffer",
+  "boundary_osm_relation": 223455
+}

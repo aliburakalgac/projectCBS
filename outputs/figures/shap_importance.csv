@@ -1,0 +1,37 @@
+feature,mean_abs_shap
+viirs_light,1611.4713824421322
+builtup_ratio,522.6570244101704
+m2,290.989635967756
+elevation,241.9608811692271
+dist_transit,172.09762723753119
+dist_park,116.75383273390725
+slope_deg,94.49354089846815
+dist_center,90.0228045262718
+ndbi_mean,87.51714294324606
+dist_road,79.00604781529435
+mndwi_mean,66.15075169587827
+imar_durumu_Tarla,63.67092212592943
+dist_hosp,60.54915675331117
+dist_school,57.28043681183532
+builtup_chg,56.31745592793699
+ndvi_mean,49.17725968793643
+imar_durumu_Ticari,41.76255981203744
+dist_water,35.18561316482604
+land_cover_50.0,21.724361975179278
+land_cover_30.0,11.7874227520244
+land_cover_10.0,4.590453960687491
+land_cover_40.0,4.355464639869536
+imar_durumu_Konut,4.307772516263379
+imar_durumu_Konut+Ticari,4.122648940837256
+kimden_Sahibinden,3.89096706542671
+kaks_emsal,3.3614149963797066
+imar_durumu_Bağ-Bahçe,1.7127149329797686
+kimden_Emlak Ofisinden,1.5744759729499114
+tapu_durumu_Müstakil Tapulu,1.3207903573678808
+imar_durumu_Villa,1.132209349773488
+imar_durumu_Diğer,0.8182304652254168
+tapu_durumu_Hisseli Tapu,0.6145203236185816
+gabari,0.0
+imar_durumu_Sanayi,0.0
+kimden_İnşaat Firmasından,0.0
+tapu_durumu_Tapu Kaydı Yok,0.0
