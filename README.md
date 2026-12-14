@@ -12,7 +12,7 @@
 
 - [GitHub deposu](https://github.com/aliburakalgac/projectCBS)
 - [Canlı uygulama](https://aliburakalgac-projectcbs-appapp-p5s9no.streamlit.app/)
-- Zenodo DOI arşiv sonrasında eklenecek.
+- [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25208406.svg)](https://doi.org/10.5281/zenodo.25208406)
 
 <!-- TESLIM_BILGILERI_BITIR -->
 

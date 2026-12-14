@@ -51,5 +51,5 @@ modeling:
 
 links:
   github_repo: "https://github.com/aliburakalgac/projectCBS"
-  zenodo_doi: ""
+  zenodo_doi: "10.5281/zenodo.25208406"
   live_app_url: "https://aliburakalgac-projectcbs-appapp-p5s9no.streamlit.app/"

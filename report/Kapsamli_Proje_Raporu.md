@@ -4,7 +4,7 @@
 - **Danışman: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab**
 - **Proje Ekibi:** Ali Burak ALGAÇ (`2110206022`)
 - **Çalışma Alanı:** İl geneli / Karabük
-- **GitHub:** https://github.com/aliburakalgac/projectCBS | **Zenodo DOI:** Arşivlemeden sonra eklenecek | **Canlı Sistem:** https://aliburakalgac-projectcbs-appapp-p5s9no.streamlit.app/
+- **GitHub:** https://github.com/aliburakalgac/projectCBS | **Zenodo DOI:** 10.5281/zenodo.25208406 | **Canlı Sistem:** https://aliburakalgac-projectcbs-appapp-p5s9no.streamlit.app/
 
 ---
 
@@ -24,7 +24,7 @@ Danışman: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab
 Teslim Tarihi: 2026-12-20
 
 GitHub Deposu: https://github.com/aliburakalgac/projectCBS
-Zenodo DOI: Arşivlemeden sonra eklenecek
+Zenodo DOI: 10.5281/zenodo.25208406
 Canlı Web CBS Uygulaması: https://aliburakalgac-projectcbs-appapp-p5s9no.streamlit.app/
 
 ## 1. Giriş, Proje Amacı ve Çalışma Alanı
