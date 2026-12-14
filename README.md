@@ -11,7 +11,7 @@
 | Ali Burak ALGAÇ | 2110206022 |
 
 - [GitHub deposu](https://github.com/aliburakalgac/projectCBS)
-- Canlı uygulama yayın sonrasında eklenecek.
+- [Canlı uygulama](https://aliburakalgac-projectcbs-appapp-p5s9no.streamlit.app/)
 - Zenodo DOI arşiv sonrasında eklenecek.
 
 <!-- TESLIM_BILGILERI_BITIR -->

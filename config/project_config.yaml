@@ -52,4 +52,4 @@ modeling:
 links:
   github_repo: "https://github.com/aliburakalgac/projectCBS"
   zenodo_doi: ""
-  live_app_url: ""
+  live_app_url: "https://aliburakalgac-projectcbs-appapp-p5s9no.streamlit.app/"
