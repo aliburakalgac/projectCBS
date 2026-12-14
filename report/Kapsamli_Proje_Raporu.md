@@ -2,9 +2,9 @@
 
 - **Ders:** BSM419 / CME434 Coğrafi Bilgi Sistemleri — Bilgisayar Mühendisliği Bölümü, Karabük Üniversitesi
 - **Danışman: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab**
-- **Proje Ekibi:** Öğrenci 1 Ad Soyad (`0000000000`)
+- **Proje Ekibi:** Ali Burak ALGAÇ (`2110206022`)
 - **Çalışma Alanı:** İl geneli / Karabük
-- **GitHub:** https://github.com/KULLANICI_ADI/arsa-degerleme-cbs | **Zenodo DOI:** `10.5281/zenodo.XXXXXXX` | **Canlı Sistem:** https://huggingface.co/spaces/KULLANICI_ADI/arsa-degerleme-cbs
+- **GitHub:** https://github.com/aliburakalgac/projectCBS | **Zenodo DOI:** Arşivlemeden sonra eklenecek | **Canlı Sistem:** Yayımdan sonra eklenecek
 
 ---
 
@@ -16,16 +16,16 @@ BSM419 / CME434 Coğrafi Bilgi Sistemleri — Final Projesi Raporu
 Karar Destek için CBS ve Makine Öğrenmesi Tabanlı Arsa Değerleme Sistemi
 
 Proje Ekibi:
-Öğrenci 1 Ad Soyad — Öğrenci No: 0000000000
+Ali Burak ALGAÇ — Öğrenci No: 2110206022
 
 Danışman: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab
 
 Çalışma Alanı: İl geneli / Karabük (Türkiye)
 Teslim Tarihi: 2026-12-20
 
-GitHub Deposu: https://github.com/KULLANICI_ADI/arsa-degerleme-cbs
-Zenodo DOI: 10.5281/zenodo.XXXXXXX
-Canlı Web CBS Uygulaması: https://huggingface.co/spaces/KULLANICI_ADI/arsa-degerleme-cbs
+GitHub Deposu: https://github.com/aliburakalgac/projectCBS
+Zenodo DOI: Arşivlemeden sonra eklenecek
+Canlı Web CBS Uygulaması: Yayımdan sonra eklenecek
 
 ## 1. Giriş, Proje Amacı ve Çalışma Alanı
 

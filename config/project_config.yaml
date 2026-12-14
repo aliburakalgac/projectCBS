@@ -21,19 +21,10 @@ project:
 
 # En fazla 4 üye (Ad Soyad ve Öğrenci No bilgilerini buradan güncelleyin)
 team_members:
-  - name: "Öğrenci 1 Ad Soyad"
-    student_id: "0000000000"
+  - name: "Ali Burak ALGAÇ"
+    student_id: "2110206022"
+    zenodo_name: "ALGAÇ, Ali Burak"
     role: "Veri & Kalite Sorumlusu"
-  # Diğer grup üyeleri varsa aşağıdaki satırların başındaki # işaretini kaldırın:
-  # - name: "Öğrenci 2 Ad Soyad"
-  #   student_id: "0000000000"
-  #   role: "Uzaktan Algılama & CBS Sorumlusu"
-  # - name: "Öğrenci 3 Ad Soyad"
-  #   student_id: "0000000000"
-  #   role: "Makine Öğrenmesi & Haritalama Sorumlusu"
-  # - name: "Öğrenci 4 Ad Soyad"
-  #   student_id: "0000000000"
-  #   role: "Web CBS & Yayın Sorumlusu"
 
 # Çalışma alanı Karabük ilinin tamamı.
 study_area:
@@ -60,5 +51,5 @@ modeling:
 
 links:
   github_repo: "https://github.com/aliburakalgac/projectCBS"
-  zenodo_doi: "10.5281/zenodo.XXXXXXX"
-  live_app_url: "https://huggingface.co/spaces/KULLANICI_ADI/arsa-degerleme-cbs"
+  zenodo_doi: ""
+  live_app_url: ""

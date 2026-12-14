@@ -58,7 +58,7 @@ def render_branding_and_controls() -> Tuple[Dict[str, Any], bool]:
         st.markdown(f"**{proj['advisor']}**")
         st.markdown("**Proje Ekibi:**")
         for m in members:
-            st.markdown(f"- {m['name']} (`{m['student_id']}`)")
+            st.markdown(f"- {m['name']}")
 
         st.divider()
         st.markdown("### Harita Katmanı Ayarı")

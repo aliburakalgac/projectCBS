@@ -6,7 +6,13 @@
 
 **Danışman:** Dr. Öğr. Üyesi Sohaib K. M. Abujayyab
 
-Ekip bilgileri ve yayın bağlantıları proje ayarları tamamlandığında eklenecek.
+| Ad soyad | Öğrenci numarası |
+|---|---|
+| Ali Burak ALGAÇ | 2110206022 |
+
+- [GitHub deposu](https://github.com/aliburakalgac/projectCBS)
+- Canlı uygulama yayın sonrasında eklenecek.
+- Zenodo DOI arşiv sonrasında eklenecek.
 
 <!-- TESLIM_BILGILERI_BITIR -->
 

@@ -50,6 +50,8 @@ def build_report(root: Path) -> None:
     proj = cfg["project"]
     sa = cfg["study_area"]
     links = cfg["links"]
+    zenodo_doi = links["zenodo_doi"] or "Arşivlemeden sonra eklenecek"
+    live_app_url = links["live_app_url"] or "Yayımdan sonra eklenecek"
     members = cfg.get("team_members", [])
 
     doc = Document()
@@ -91,8 +93,8 @@ def build_report(root: Path) -> None:
         f"Çalışma Alanı: {sa['district']} / {sa['province']} ({sa['country']})\n"
         f"Teslim Tarihi: {proj['deadline']}\n\n"
         f"GitHub Deposu: {links['github_repo']}\n"
-        f"Zenodo DOI: {links['zenodo_doi']}\n"
-        f"Canlı Web CBS Uygulaması: {links['live_app_url']}\n"
+        f"Zenodo DOI: {zenodo_doi}\n"
+        f"Canlı Web CBS Uygulaması: {live_app_url}\n"
     )
     doc.add_page_break()
 
@@ -289,7 +291,7 @@ def build_report(root: Path) -> None:
         f"- **{proj['advisor']}**",
         f"- **Proje Ekibi:** " + ", ".join(f"{m['name']} (`{m['student_id']}`)" for m in members),
         f"- **Çalışma Alanı:** {sa['district']} / {sa['province']}",
-        f"- **GitHub:** {links['github_repo']} | **Zenodo DOI:** `{links['zenodo_doi']}` | **Canlı Sistem:** {links['live_app_url']}",
+        f"- **GitHub:** {links['github_repo']} | **Zenodo DOI:** {zenodo_doi} | **Canlı Sistem:** {live_app_url}",
         "",
         "---",
         "",
