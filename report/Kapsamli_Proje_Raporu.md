@@ -4,12 +4,12 @@
 - **Danışman: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab**
 - **Proje Ekibi:** Ali Burak ALGAÇ (`2110206022`)
 - **Çalışma Alanı:** İl geneli / Karabük
-- **GitHub:** https://github.com/aliburakalgac/projectCBS | **Zenodo DOI:** 10.5281/zenodo.25208406 | **Canlı Sistem:** https://aliburakalgac-projectcbs-appapp-p5s9no.streamlit.app/
+- **GitHub:** https://github.com/aliburakalgac/projectCBS | **Zenodo DOI:** 10.5281/zenodo.25208405 | **Canlı Sistem:** https://aliburakalgac-projectcbs-appapp-p5s9no.streamlit.app/
 
 ---
 
-KARABÜK ÜNIVERSITESI
-BILGISAYAR MÜHENDISLIĞI BÖLÜMÜ
+KARABÜK ÜNİVERSİTESİ
+BİLGİSAYAR MÜHENDİSLİĞİ BÖLÜMÜ
 
 BSM419 / CME434 Coğrafi Bilgi Sistemleri — Final Projesi Raporu
 
@@ -24,7 +24,7 @@ Danışman: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab
 Teslim Tarihi: 2026-12-20
 
 GitHub Deposu: https://github.com/aliburakalgac/projectCBS
-Zenodo DOI: 10.5281/zenodo.25208406
+Zenodo DOI: 10.5281/zenodo.25208405
 Canlı Web CBS Uygulaması: https://aliburakalgac-projectcbs-appapp-p5s9no.streamlit.app/
 
 ## 1. Giriş, Proje Amacı ve Çalışma Alanı
@@ -43,7 +43,40 @@ Sentinel-2 RGB Görüntü Tarihi: 2026-06-02 – 2026-10-25 (112 sahne, medyan k
 
 Hedonik fiyatlama yaklaşımı (Rosen, 1974), imar, erişilebilirlik ve çevresel konum özelliklerinin teklif fiyatıyla ilişkisini incelemek için temel sağlar. GEE katmanları ve OSM geometrileri yerel olarak örneklenir. Veri sözlüğü kaynakları, tarihleri, birimleri ve doğal çözünürlük ile çıktı çözünürlüğü ayrımını gösterir.
 
+Temizliğe 383 aday ilan girdi. Geçerlilik kontrollerinde 14 kayıt elendi. Tekrarlanan ilan veya çakışan parsel kontrolleri 4 kaydı, çalışma alanı sınırı ve su maskesi kontrolü ise 3 kaydı çıkardı. Analiz veri setinde 362 kayıt kaldı.
+
 Analiz 362 geçerli ilanı içerir. İlan yayın aralığı 2026-11-07 ile 2026-12-13 arasındadır. Örnek medyan ilan birim fiyatı 1,260 TL/m²’dir.
+
+Emsal 326 ilanda (%90.1), gabari 339 ilanda (%93.6) eksikti. Yayımlanan tabloda bu değerler boş bırakıldı. Modelde sayısal boşluklar ilgili eğitim bölümünün medyanı ile dolduruldu. Bu iki değişkendeki düşük gözlem oranı, özellikle emsal senaryolarının yorumunu sınırlar.
+
+### Özniteliklerin seçilme gerekçeleri
+
+Aşağıdaki gerekçeler modelin aday girdilerini açıklar. Literatürdeki ilişkilerden Karabük için bir etki yönü varsayılmadı. Erişilebilirlik ölçüleri metre cinsinden kuş uçuşu uzaklıktır. Her girdinin kaynağı, gözlem tarihi ve çözünürlüğü GitHub deposundaki data/processed/data_dictionary.md dosyasında yer alır.
+
+| Öznitelik | Seçilme gerekçesi |
+|---|---|
+| `imar_durumu` | İzin verilen kullanım türü, parselin geliştirme seçeneklerini belirler (Gluszak ve Zygmunt, 2018). |
+| `m2` | Parsel büyüklüğü kullanım seçenekleri, toplam yatırım ve alıcı kitlesi üzerinden birim fiyatla ilişkilendirilebilir (Ritter vd., 2020). |
+| `kaks_emsal` | Arsaya oranla yapılabilecek kat alanını gösterir ve geliştirme kapasitesini temsil eder (Gluszak ve Zygmunt, 2018). |
+| `gabari` | Yapı yüksekliği sınırını temsil eder. Aynı emsal değerinde bile uygulanabilir kat düzeni değişebilir. |
+| `tapu_durumu` | İlanda beyan edilen mülkiyet biçimi, devrin nasıl yapılabileceği ve parselin kullanım esnekliği için bir göstergedir. |
+| `kimden` | İlanın sahibinden veya aracıdan geldiğini gösterir. Teklif fiyatlarındaki pazarlama kanalı farkını denetlemek için kullanıldı. |
+| `ndvi_mean` | 150 m çevrede bitki örtüsü yoğunluğunu ölçer. Yeşillik, çevresel niteliği temsil eder (Gibbons vd., 2014). |
+| `ndbi_mean` | 150 m çevrede yapılaşmış yüzeylere duyarlı spektral göstergedir. Mevcut yerleşim dokusunu temsil eder. |
+| `mndwi_mean` | 150 m çevrede açık su yüzeylerine duyarlı spektral göstergedir. Su çevresinin yerel payı hakkında bilgi sağlar (Gibbons vd., 2014). |
+| `viirs_light` | Gece aydınlatması, yerleşim ve ekonomik faaliyet yoğunluğu için dolaylı bir göstergedir (Henderson vd., 2012). |
+| `elevation` | Rakım, topoğrafik konumu ve erişim ya da altyapı koşullarında görülebilecek farklılıkları temsil eder. |
+| `slope_deg` | Eğim, yapılaşma ve arazi hazırlığı için konumdan konuma değişen zorlukları temsil eder (Huang ve Hewings, 2021). |
+| `land_cover` | 150 m çevrede baskın örtü türü, yerleşim, tarım ve bitki örtüsü gibi farklı çevreleri ayırt eder. |
+| `builtup_ratio` | 250 m çevrede yapılaşmış alanın payı, parselin yerleşim içindeki konumunu ve mevcut kentsel dokuyu temsil eder. |
+| `builtup_chg` | 2020 ve yakın dönem arasındaki yapılaşma olasılığı farkı, yakın çevredeki gelişim değişimini temsil eder. |
+| `dist_center` | En yakın belirlenmiş merkeze uzaklık, iş ve hizmet yoğunlaşmasına erişimin yaklaşık göstergesidir (Ritter vd., 2020). |
+| `dist_road` | Ana yola uzaklık karayolu erişimini temsil eder. Çok yakın konumlarda trafik ve gürültü de etkili olabilir. |
+| `dist_transit` | Toplu taşıma durağına veya istasyonuna uzaklık, araçsız erişim imkânını temsil eder (Higgins ve Kanaroglou, 2016). |
+| `dist_school` | En yakın okula uzaklık, eğitim hizmetine erişimi ve konut kullanımına uygunlukla ilgili çevre koşullarını temsil eder. |
+| `dist_hosp` | En yakın sağlık tesisine uzaklık, temel sağlık hizmetine erişimin yaklaşık göstergesidir. |
+| `dist_park` | Parka uzaklık, rekreasyon amaçlı yeşil alana erişimi temsil eder (Gibbons vd., 2014). |
+| `dist_water` | Su kütlesine uzaklık, su kenarındaki çevresel olanaklara yakınlığı temsil eder. Ölçüm taşkın riskini doğrudan hesaplamaz (Gibbons vd., 2014). |
 
 ## 3. Mekânsal Özilişki Analizi (Global Moran's I ve LISA)
 
@@ -96,6 +129,12 @@ Yasal Uyarı: Bu sistemden üretilen arsa değer tahminleri ve fiyat endeksleri 
 ## 7. Kaynakça ve Özel Rapor Eki
 
 • Rosen, S. (1974). Hedonic prices and implicit markets: Product differentiation in pure competition. Journal of Political Economy, 82(1), 34–55.
+• Gluszak, M. ve Zygmunt, R. (2018). Development density, administrative decisions, and land values. Land Use Policy, 70, 153–161. https://doi.org/10.1016/j.landusepol.2017.10.036
+• Ritter, M., Hüttel, S., Odening, M. ve Seifert, S. (2020). Revisiting the relationship between land price and parcel size in agriculture. Land Use Policy, 97, 104771. https://doi.org/10.1016/j.landusepol.2020.104771
+• Gibbons, S., Mourato, S. ve Resende, G. M. (2014). The amenity value of English nature. Environmental and Resource Economics, 57, 175–196. https://doi.org/10.1007/s10640-013-9664-9
+• Henderson, J. V., Storeygard, A. ve Weil, D. N. (2012). Measuring economic growth from outer space. American Economic Review, 102(2), 994–1028. https://doi.org/10.1257/aer.102.2.994
+• Huang, Y. ve Hewings, G. (2021). More reliable land price index: Is there a slope effect? Land, 10(3), 261. https://doi.org/10.3390/land10030261
+• Higgins, C. D. ve Kanaroglou, P. S. (2016). Forty years of modelling rapid transit’s land value uplift in North America. Transport Reviews, 36(5), 610–634. https://doi.org/10.1080/01441647.2016.1174748
 • Breiman, L. (2001). Random forests. Machine Learning, 45(1), 5–32.
 • Chen, T., & Guestrin, C. (2016). XGBoost: A scalable tree boosting system. ACM SIGKDD.
 • Ke, G., et al. (2017). LightGBM: A highly efficient gradient boosting decision tree. NeurIPS.

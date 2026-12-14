@@ -189,7 +189,7 @@ def run_spatial_autocorrelation(root: Path, points_path: Path | None = None) -> 
     plt.close(fig)
 
     print(f"[OK] Global Moran's I = {mi_raw.I:.4f} (p = {mi_raw.p_sim:.4f}, z = {mi_raw.z_sim:.2f})")
-    print(f"[OK] LISA kümeleri: {cluster_counts}")
+    print(f"[OK] LISA kümeleri: {str(cluster_counts).replace('≥', '>=')}")
     print(f"[OK] Çıktılar kaydedildi: {fig_dir / 'moran_scatterplot.png'} ve {map_dir / '02_lisa_kume_haritasi.png'}")
 
 

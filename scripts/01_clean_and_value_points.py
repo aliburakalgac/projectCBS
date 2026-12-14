@@ -13,12 +13,14 @@ Girdi:
   - [ÖZEL - GİT DIŞI] data/raw/ozel_rapor_eki_referans.xlsx  (PARSEL_ID <-> Gerçek İlan No <-> URL)
   - [HALKA AÇIK]      data/processed/value_points.csv
   - [HALKA AÇIK]      data/processed/value_points.geojson
+  - [HALKA AÇIK]      data/processed/listing_cleaning_summary.json
   - [HALKA AÇIK]      outputs/maps/01_calisma_alani_sentinel2_rgb.png (s2_rgb_10m.tif varsa)
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -68,7 +70,7 @@ def clean_numeric(series: pd.Series, *, grouped: bool = False) -> pd.Series:
     return series.map(_parse)
 
 
-def run_cleaning(input_path: Path, root: Path, *, preview: bool = False) -> None:
+def run_cleaning(input_path: Path, root: Path, *, preview: bool = False) -> dict[str, int]:
     import geopandas as gpd
     from shapely.geometry import Point
 
@@ -229,16 +231,23 @@ def run_cleaning(input_path: Path, root: Path, *, preview: bool = False) -> None
         report_rows("sınır dışında veya su üstünde", gdf.index[~inside_mask])
         gdf = gdf[inside_mask].copy()
 
+    summary = {
+        "input_rows": initial_n,
+        "invalid_rows": dropped_invalid,
+        "duplicate_or_conflicting_rows": dropped_dups,
+        "out_of_area_or_water_rows": outside_n,
+        "retained_rows": len(gdf),
+    }
     print(f"[2/6] Temizlik özeti: Başlangıç={initial_n}, Geçersiz={dropped_invalid}, Çift={dropped_dups}, Konumdan elenen={outside_n}, Kalan={len(gdf)}")
     if preview:
         if not gdf.empty:
             for label, col in (("İlan yayın aralığı", "ilan_tarihi"), ("Veri toplama aralığı", "toplama_tarihi")):
                 print(f"    {label}: {gdf[col].min()} – {gdf[col].max()}")
         print("Ön kontrol tamamlandı. Dosya yazılmadı.")
-        return
+        return summary
     if len(gdf) < 300:
         raise ValueError(f"Net geçerli ilan sayısı {len(gdf)}. En az 300 gerekli. Çıktı yazılmadı.")
-    print(f"    [OK] Yönerge alt sınırı (≥ 300 ilan) sağlandı: {len(gdf)} parsel.")
+    print(f"    [OK] En az 300 ilan koşulu sağlandı: {len(gdf)} parsel.")
 
     # Projeksiyonlu koordinatlar (x, y)
     gdf_utm = gdf.to_crs(crs_proj)
@@ -279,6 +288,7 @@ def run_cleaning(input_path: Path, root: Path, *, preview: bool = False) -> None
 
     public_gdf.drop(columns=["geometry"]).to_csv(csv_out, index=False, encoding="utf-8-sig")
     public_gdf.to_file(geojson_out, driver="GeoJSON")
+    (proc_dir / "listing_cleaning_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(f"[4/6] Adım 2 çıktıları kaydedildi:\n      - {csv_out}\n      - {geojson_out}")
 
     # Sentinel-2 RGB kartografik haritası (eğer GEE çıktısı indirilmişse)
@@ -290,6 +300,7 @@ def run_cleaning(input_path: Path, root: Path, *, preview: bool = False) -> None
         print(f"[5/6] Not: {rgb_path.name} henüz klasörde yok; indirilince Sentinel-2 haritası otomatik üretilecek.")
 
     print("[6/6] Modül 1 tamamlandı.")
+    return summary
 
 
 def generate_sentinel2_map(rgb_path: Path, points_utm, boundary_path: Path, cfg: Dict[str, Any], root: Path) -> None:

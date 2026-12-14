@@ -12,7 +12,7 @@
 
 - [GitHub deposu](https://github.com/aliburakalgac/projectCBS)
 - [Canlı uygulama](https://aliburakalgac-projectcbs-appapp-p5s9no.streamlit.app/)
-- [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25208406.svg)](https://doi.org/10.5281/zenodo.25208406)
+- [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25208405.svg)](https://doi.org/10.5281/zenodo.25208405)
 
 <!-- TESLIM_BILGILERI_BITIR -->
 
@@ -47,24 +47,30 @@ Anonim veri, model ve yerel harita katmanlarıyla hazırlanmış sürümü çal�
 python -m streamlit run app/app.py
 ```
 
-Çalışma alanı ve ekip bilgileri `config/project_config.yaml` dosyasındadır. Ham verilere yetkili ekip, yerel veri hattını şu sırada tekrar çalıştırır:
+Yayımlanan anonim regresyon verisi ve hazır CBS katmanlarıyla analizleri yeniden üretmek için:
+
+```bash
+python -X utf8 scripts/04_moran_and_lisa_analysis.py
+python -X utf8 scripts/05_train_tune_spatial_cv_shap.py
+python -X utf8 scripts/06_generate_30m_value_maps.py
+python -X utf8 scripts/prepare_final.py metadata
+python -X utf8 scripts/prepare_final.py audit
+```
+
+Çalışma alanı ve ekip bilgileri `config/project_config.yaml` dosyasındadır. Ham verilere yetkili ekip, doğru çalışma kitabını açıkça belirterek veri hattını baştan çalıştırabilir:
 
 ```bash
 python scripts/prepare_final.py osm
 python scripts/prepare_final.py gee
 # Üretilen gee/gee_hazir.js dosyasını Earth Engine Code Editor'da çalıştırın.
-# GeoTIFF dosyalarını data/rasters/ altına ve manuel çalışma kitabını data/raw/ altına koyun.
-# İlan ve Sentinel-2 tarihlerini config/project_config.yaml dosyasına girin.
-python scripts/prepare_final.py run
-python scripts/prepare_final.py metadata
-python scripts/prepare_final.py audit --before-release
-# Canlı bağlantı ve DOI ayarlara eklendikten sonra:
-python scripts/prepare_final.py metadata
-python scripts/prepare_final.py audit
+# GeoTIFF dosyalarını data/rasters/ altına, gerçek çalışma kitabını data/raw/ altına koyun.
+python -X utf8 scripts/prepare_final.py ilan-kontrol --input "data/raw/ilan_toplama_sablonu_guncel.xlsx"
+python -X utf8 scripts/prepare_final.py run --input "data/raw/ilan_toplama_sablonu_guncel.xlsx"
+python -X utf8 scripts/prepare_final.py audit
 ```
 
 - Earth Engine kodu OSM çalışma alanını kullanır. Dışa aktarılan görüntüler modelin girdisidir. OSM verisi © OpenStreetMap katkıcılarıdır.
-- Ham kayıtların varsayılan konumu `data/raw/ilan_toplama_sablonu.xlsx`. Diğer bir dosya için `run --input DOSYA` kullanılabilir.
+- `ilan_toplama_sablonu.xlsx` boş veri giriş şablonudur. Yayımlanan analize kaynak olan özel dosya `ilan_toplama_sablonu_guncel.xlsx` dosyasıdır. Yeni bir veriyle çalışırken `--input` yolunu ve yapılandırmadaki tarih aralıklarını güncelleyin.
 - İlk kayıtları 300 ilan veya uydu dosyaları hazır olmadan kontrol etmek için `python scripts/prepare_final.py ilan-kontrol` çalıştırın. Komut dosya yazmadan sorunlu satırları bildirir. Yerel sınır ve su katmanları mevcutsa konumu da kontrol eder.
 - Başlangıç veri paketi `data/processed/`, `data/rasters/`, `data/vectors/` ve güvenilir `models/` dosyalarını birlikte içermelidir. Kurulum dışındaki Web CBS çalışması yerel dosyalara dayanır. Çevrimiçi OSM altlığı isteğe bağlıdır. Leaflet ve jQuery uygulamayla birlikte gelir.
 - Eğitim, dış mekânsal bloklarda model karşılaştırır ve iç bloklarda hiperparametre seçer. Haritadaki tahminler ilan fiyatı düzeyindedir. Izgarada sabit referans parsel profili kullanılır.
@@ -78,8 +84,12 @@ python scripts/prepare_final.py audit
 ## Yerel testler
 
 ```bash
-python tests/test_offline_and_features.py
-python tests/test_pipeline_integration.py
+python -X utf8 tests/test_offline_and_features.py
+python -X utf8 tests/test_pipeline_integration.py
 ```
 
 Entegrasyon testi sentetik parselleri ve harita girdilerini geçici klasörde üretir. Earth Engine ve OSM dışa aktarımları gerçek alan için ayrı doğrulanır.
+
+## Lisans
+
+Projenin özgün kaynak kodu [MIT Lisansı](LICENSE) kapsamındadır. Üçüncü taraf veri katmanları ve uygulamayla gelen kütüphaneler kendi lisanslarıyla kullanılır. Veri kaynakları ve katmanların kökeni [veri sözlüğünde](data/processed/data_dictionary.md) belirtilmiştir.

@@ -19,8 +19,35 @@ from typing import Dict, Any
 import pandas as pd
 import yaml
 from docx import Document
+from docx.oxml import OxmlElement
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+
+
+FEATURE_RATIONALES = (
+    ("imar_durumu", "İzin verilen kullanım türü, parselin geliştirme seçeneklerini belirler (Gluszak ve Zygmunt, 2018)."),
+    ("m2", "Parsel büyüklüğü kullanım seçenekleri, toplam yatırım ve alıcı kitlesi üzerinden birim fiyatla ilişkilendirilebilir (Ritter vd., 2020)."),
+    ("kaks_emsal", "Arsaya oranla yapılabilecek kat alanını gösterir ve geliştirme kapasitesini temsil eder (Gluszak ve Zygmunt, 2018)."),
+    ("gabari", "Yapı yüksekliği sınırını temsil eder. Aynı emsal değerinde bile uygulanabilir kat düzeni değişebilir."),
+    ("tapu_durumu", "İlanda beyan edilen mülkiyet biçimi, devrin nasıl yapılabileceği ve parselin kullanım esnekliği için bir göstergedir."),
+    ("kimden", "İlanın sahibinden veya aracıdan geldiğini gösterir. Teklif fiyatlarındaki pazarlama kanalı farkını denetlemek için kullanıldı."),
+    ("ndvi_mean", "150 m çevrede bitki örtüsü yoğunluğunu ölçer. Yeşillik, çevresel niteliği temsil eder (Gibbons vd., 2014)."),
+    ("ndbi_mean", "150 m çevrede yapılaşmış yüzeylere duyarlı spektral göstergedir. Mevcut yerleşim dokusunu temsil eder."),
+    ("mndwi_mean", "150 m çevrede açık su yüzeylerine duyarlı spektral göstergedir. Su çevresinin yerel payı hakkında bilgi sağlar (Gibbons vd., 2014)."),
+    ("viirs_light", "Gece aydınlatması, yerleşim ve ekonomik faaliyet yoğunluğu için dolaylı bir göstergedir (Henderson vd., 2012)."),
+    ("elevation", "Rakım, topoğrafik konumu ve erişim ya da altyapı koşullarında görülebilecek farklılıkları temsil eder."),
+    ("slope_deg", "Eğim, yapılaşma ve arazi hazırlığı için konumdan konuma değişen zorlukları temsil eder (Huang ve Hewings, 2021)."),
+    ("land_cover", "150 m çevrede baskın örtü türü, yerleşim, tarım ve bitki örtüsü gibi farklı çevreleri ayırt eder."),
+    ("builtup_ratio", "250 m çevrede yapılaşmış alanın payı, parselin yerleşim içindeki konumunu ve mevcut kentsel dokuyu temsil eder."),
+    ("builtup_chg", "2020 ve yakın dönem arasındaki yapılaşma olasılığı farkı, yakın çevredeki gelişim değişimini temsil eder."),
+    ("dist_center", "En yakın belirlenmiş merkeze uzaklık, iş ve hizmet yoğunlaşmasına erişimin yaklaşık göstergesidir (Ritter vd., 2020)."),
+    ("dist_road", "Ana yola uzaklık karayolu erişimini temsil eder. Çok yakın konumlarda trafik ve gürültü de etkili olabilir."),
+    ("dist_transit", "Toplu taşıma durağına veya istasyonuna uzaklık, araçsız erişim imkânını temsil eder (Higgins ve Kanaroglou, 2016)."),
+    ("dist_school", "En yakın okula uzaklık, eğitim hizmetine erişimi ve konut kullanımına uygunlukla ilgili çevre koşullarını temsil eder."),
+    ("dist_hosp", "En yakın sağlık tesisine uzaklık, temel sağlık hizmetine erişimin yaklaşık göstergesidir."),
+    ("dist_park", "Parka uzaklık, rekreasyon amaçlı yeşil alana erişimi temsil eder (Gibbons vd., 2014)."),
+    ("dist_water", "Su kütlesine uzaklık, su kenarındaki çevresel olanaklara yakınlığı temsil eder. Ölçüm taşkın riskini doğrudan hesaplamaz (Gibbons vd., 2014)."),
+)
 
 
 def load_config(root: Path) -> Dict[str, Any]:
@@ -37,6 +64,7 @@ def add_heading_styled(doc: Document, text: str, level: int = 1) -> None:
 def add_image_if_exists(doc: Document, img_path: Path, caption: str, width_in: float = 6.0) -> None:
     if img_path.exists():
         doc.add_picture(str(img_path), width=Inches(width_in))
+        doc.paragraphs[-1].paragraph_format.keep_with_next = True
         p = doc.add_paragraph(caption)
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.runs[0].italic = True
@@ -55,6 +83,10 @@ def build_report(root: Path) -> None:
     members = cfg.get("team_members", [])
 
     doc = Document()
+    doc.core_properties.title = proj["title"]
+    doc.core_properties.author = ", ".join(member["name"] for member in members)
+    for border in doc.styles["Title"].element.xpath("./w:pPr/w:pBdr"):
+        border.getparent().remove(border)
     required_results = (
         "data/processed/regression_dataset.csv", "outputs/figures/moran_summary.json",
         "outputs/figures/shap_beeswarm.png", "data/processed/price_index_30m.tif",
@@ -68,7 +100,9 @@ def build_report(root: Path) -> None:
     # =========================================================================
     p_uni = doc.add_paragraph()
     p_uni.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r_uni = p_uni.add_run(f"{proj['university'].upper()}\n{proj['department'].upper()}\n")
+    r_uni = p_uni.add_run(
+        f"{proj['university'].replace('i', 'İ').upper()}\n{proj['department'].replace('i', 'İ').upper()}\n"
+    )
     r_uni.bold = True
     r_uni.font.size = Pt(14)
 
@@ -145,11 +179,55 @@ def build_report(root: Path) -> None:
     )
     if has_results:
         data = pd.read_csv(root / "data/processed/regression_dataset.csv")
+        summary_path = root / "data/processed/listing_cleaning_summary.json"
+        if summary_path.is_file():
+            summary = json.loads(summary_path.read_text(encoding="utf-8"))
+            if summary["retained_rows"] != len(data):
+                raise ValueError("İlan temizlik özeti ile regresyon veri setinin satır sayısı uyuşmuyor.")
+            doc.add_paragraph(
+                f"Temizliğe {summary['input_rows']} aday ilan girdi. Geçerlilik kontrollerinde "
+                f"{summary['invalid_rows']} kayıt elendi. Tekrarlanan ilan veya çakışan parsel kontrolleri "
+                f"{summary['duplicate_or_conflicting_rows']} kaydı, çalışma alanı sınırı ve su maskesi "
+                f"kontrolü ise {summary['out_of_area_or_water_rows']} kaydı çıkardı. "
+                f"Analiz veri setinde {summary['retained_rows']} kayıt kaldı."
+            )
         doc.add_paragraph(
             f"Analiz {len(data)} geçerli ilanı içerir. İlan yayın aralığı "
             f"{data['ilan_tarihi'].min()} ile {data['ilan_tarihi'].max()} arasındadır. "
             f"Örnek medyan ilan birim fiyatı {data['unit_tl_m2'].median():,.0f} TL/m²’dir."
         )
+        missing = data[["kaks_emsal", "gabari"]].isna().sum()
+        doc.add_paragraph(
+            f"Emsal {missing['kaks_emsal']} ilanda (%{100 * missing['kaks_emsal'] / len(data):.1f}), "
+            f"gabari {missing['gabari']} ilanda (%{100 * missing['gabari'] / len(data):.1f}) eksikti. "
+            "Yayımlanan tabloda bu değerler boş bırakıldı. Modelde sayısal boşluklar ilgili eğitim "
+            "bölümünün medyanı ile dolduruldu. Bu iki değişkendeki düşük gözlem oranı, özellikle "
+            "emsal senaryolarının yorumunu sınırlar."
+        )
+    rationale_heading = "Özniteliklerin seçilme gerekçeleri"
+    add_heading_styled(doc, rationale_heading, level=2)
+    rationale_intro = (
+        "Aşağıdaki gerekçeler modelin aday girdilerini açıklar. Literatürdeki ilişkilerden Karabük "
+        "için bir etki yönü varsayılmadı. Erişilebilirlik ölçüleri metre cinsinden kuş uçuşu uzaklıktır. "
+        "Her girdinin kaynağı, gözlem tarihi ve çözünürlüğü GitHub deposundaki "
+        "data/processed/data_dictionary.md dosyasında yer alır."
+    )
+    doc.add_paragraph(rationale_intro)
+    rationale_table = doc.add_table(rows=1, cols=2)
+    rationale_table.style = "Light Shading Accent 1"
+    rationale_table.rows[0].cells[0].text = "Öznitelik"
+    rationale_table.rows[0].cells[1].text = "Seçilme gerekçesi"
+    rationale_table.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
+    rationale_table.columns[0].width = Inches(1.45)
+    rationale_table.columns[1].width = Inches(4.55)
+    for feature, reason in FEATURE_RATIONALES:
+        cells = rationale_table.add_row().cells
+        cells[0].text = feature
+        cells[1].text = reason
+    for row in rationale_table.rows:
+        row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+        row.cells[0].width = Inches(1.45)
+        row.cells[1].width = Inches(4.55)
 
     # =========================================================================
     # 3. MEKÂNSAL ÖZİLİŞKİ (GLOBAL MORAN'S I VE LISA)
@@ -172,8 +250,8 @@ def build_report(root: Path) -> None:
         counts = ms.get("lisa_cluster_counts", {})
         if counts:
             doc.add_paragraph("LISA küme sayıları. " + ", ".join(f"{key} {value}" for key, value in counts.items()) + ".")
-    add_image_if_exists(doc, root / "outputs" / "figures" / "moran_scatterplot.png", "Şekil 2: Global Moran's I saçılım grafiği.", 5.2)
-    add_image_if_exists(doc, root / "outputs" / "maps" / "02_lisa_kume_haritasi.png", "Şekil 3: LISA (Local Indicators of Spatial Association) küme haritası (p < 0.05).")
+    add_image_if_exists(doc, root / "outputs" / "figures" / "moran_scatterplot.png", "Şekil 2: Global Moran's I saçılım grafiği.", 4.25)
+    add_image_if_exists(doc, root / "outputs" / "maps" / "02_lisa_kume_haritasi.png", "Şekil 3: LISA (Local Indicators of Spatial Association) küme haritası (p < 0.05).", 4.5)
 
     # =========================================================================
     # 4. MODEL GELİŞTİRME, MEKÂNSAL BLOK CV VE SHAP
@@ -266,6 +344,18 @@ def build_report(root: Path) -> None:
     doc.add_paragraph(
         "• Rosen, S. (1974). Hedonic prices and implicit markets: Product differentiation in pure competition. "
         "Journal of Political Economy, 82(1), 34–55.\n"
+        "• Gluszak, M. ve Zygmunt, R. (2018). Development density, administrative decisions, and land values. "
+        "Land Use Policy, 70, 153–161. https://doi.org/10.1016/j.landusepol.2017.10.036\n"
+        "• Ritter, M., Hüttel, S., Odening, M. ve Seifert, S. (2020). Revisiting the relationship between land price "
+        "and parcel size in agriculture. Land Use Policy, 97, 104771. https://doi.org/10.1016/j.landusepol.2020.104771\n"
+        "• Gibbons, S., Mourato, S. ve Resende, G. M. (2014). The amenity value of English nature. "
+        "Environmental and Resource Economics, 57, 175–196. https://doi.org/10.1007/s10640-013-9664-9\n"
+        "• Henderson, J. V., Storeygard, A. ve Weil, D. N. (2012). Measuring economic growth from outer space. "
+        "American Economic Review, 102(2), 994–1028. https://doi.org/10.1257/aer.102.2.994\n"
+        "• Huang, Y. ve Hewings, G. (2021). More reliable land price index: Is there a slope effect? "
+        "Land, 10(3), 261. https://doi.org/10.3390/land10030261\n"
+        "• Higgins, C. D. ve Kanaroglou, P. S. (2016). Forty years of modelling rapid transit’s land value uplift "
+        "in North America. Transport Reviews, 36(5), 610–634. https://doi.org/10.1080/01441647.2016.1174748\n"
         "• Breiman, L. (2001). Random forests. Machine Learning, 45(1), 5–32.\n"
         "• Chen, T., & Guestrin, C. (2016). XGBoost: A scalable tree boosting system. ACM SIGKDD.\n"
         "• Ke, G., et al. (2017). LightGBM: A highly efficient gradient boosting decision tree. NeurIPS.\n"
@@ -301,9 +391,17 @@ def build_report(root: Path) -> None:
         if not txt:
             continue
         if para.style and para.style.name.startswith("Heading"):
-            md_parts.append(f"## {txt}\n")
+            level = "###" if para.style.name == "Heading 2" else "##"
+            md_parts.append(f"{level} {txt}\n")
         else:
             md_parts.append(f"{txt}\n")
+        if txt == rationale_intro:
+            md_parts.extend([
+                "| Öznitelik | Seçilme gerekçesi |",
+                "|---|---|",
+                *(f"| `{feature}` | {reason} |" for feature, reason in FEATURE_RATIONALES),
+                "",
+            ])
 
     dict_path = root / "data" / "processed" / "data_dictionary.md"
     if dict_path.exists():
