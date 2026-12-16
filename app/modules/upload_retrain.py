@@ -210,13 +210,19 @@ def retrain_active_model(
             predictions[test] = np.maximum(fitted.predict(test_input), 0)
 
     updated_model = clone(model).fit(combined[features], combined["unit_tl_m2"])
-    new_grid = grid.copy()
-    values = np.maximum(updated_model.predict(new_grid[features]), 0)
+    chunk_size = 50_000
+    n_grid = len(grid)
+    values = np.empty(n_grid, dtype=np.float32)
+    for start in range(0, n_grid, chunk_size):
+        stop = min(start + chunk_size, n_grid)
+        batch_preds = np.maximum(updated_model.predict(grid.iloc[start:stop][features]), 0.0)
+        values[start:stop] = batch_preds.astype(np.float32)
     median = float(np.median(values))
     if not np.isfinite(values).all() or median <= 0:
         raise ValueError("Yeni model geçerli bir ilçe medyanı üretmedi.")
+    new_grid = grid.copy(deep=False)
     new_grid["predicted_tl_m2"] = values
-    new_grid["price_index"] = values / median * 100
+    new_grid["price_index"] = (values / median * 100.0).astype(np.float32)
     comparable_previous = {
         **previous,
         "r2_spatial_cv": round(float(r2_score(y, before)), 4),

@@ -35,12 +35,12 @@ RASTER_SPECS: List[Tuple[str, str, str, str, str]] = [
     ("ndvi_mean", "ndvi_m", "ndvi_mean_150m.tif", "indeks (-1..1)", "GEE COPERNICUS/S2_SR_HARMONIZED, 10m (150m ort.)"),
     ("ndbi_mean", "ndbi_m", "ndbi_mean_150m.tif", "indeks (-1..1)", "GEE COPERNICUS/S2_SR_HARMONIZED, 20m (150m ort.)"),
     ("mndwi_mean", "mndwi_m", "mndwi_mean_150m.tif", "indeks (-1..1)", "GEE COPERNICUS/S2_SR_HARMONIZED, 20m (150m ort.)"),
-    ("viirs_light", "viirs_m", "viirs_nightlights.tif", "nW/cm²/sr", "GEE NOAA/VIIRS/DNB/MONTHLY_V1/VCMSLCFG, ~463m"),
-    ("elevation", "elev_m", "elevation_30m.tif", "metre (m)", "GEE COPERNICUS/DEM/GLO30, 30m"),
-    ("slope_deg", "slope_d", "slope_deg_30m.tif", "derece (°)", "GEE Copernicus GLO-30 DEM Türevi, 30m"),
+    ("viirs_light", "viirs_m", "viirs_nightlights.tif", "nW/cm²/sr", "GEE NOAA/VIIRS/DNB/MONTHLY_V1/VCMSLCFG, ~463m (dönem medyanı, yerel piksel)"),
+    ("elevation", "elev_m", "elevation_30m.tif", "metre (m)", "GEE COPERNICUS/DEM/GLO30, 30m (yerel piksel)"),
+    ("slope_deg", "slope_d", "slope_deg_30m.tif", "derece (°)", "GEE Copernicus GLO-30 DEM Türevi, 30m (yerel piksel)"),
     ("land_cover", "land_cov", "landcover_mode_150m.tif", "sınıf kodu", "GEE ESA/WorldCover/v200/2021, 10m (150m mod)"),
     ("builtup_ratio", "built_rt", "builtup_ratio_250m.tif", "oran (0..1)", "GEE ESA/WorldCover/v200 Sınıf 50, 10m (250m ort.)"),
-    ("builtup_chg", "built_ch", "builtup_change_2020_2026.tif", "olasılık farkı", "GEE GOOGLE/DYNAMICWORLD/V1 (2025-26 vs 2020), 10m"),
+    ("builtup_chg", "built_ch", "builtup_change_2020_2026.tif", "olasılık farkı", "GEE GOOGLE/DYNAMICWORLD/V1 (2025-26 vs 2020), 10m (250m ort.)"),
 ]
 
 OSM_SPECS: List[Tuple[str, str, str, str]] = [
@@ -69,6 +69,9 @@ def write_data_dictionary(root: Path, cfg: Dict[str, Any], osm_meta: Dict[str, A
     s2_date = cfg["study_area"]["sentinel2_image_date"]
     osm_date = osm_meta.get("download_date", "Belirtilecek")
     crs_proj = cfg["study_area"]["crs_projected"]
+    pub_start = cfg["study_area"].get("listing_publication_start")
+    pub_end = cfg["study_area"].get("listing_publication_end")
+    listing_date_range = f"{pub_start} – {pub_end}" if (pub_start and pub_end) else "Son ~2 ay"
 
     lines = [
         "# Veri Sözlüğü (`data_dictionary.md`)",
@@ -81,19 +84,19 @@ def write_data_dictionary(root: Path, cfg: Dict[str, Any], osm_meta: Dict[str, A
         "| Sütun Adı (`.csv`/`.gpkg`) | `.shp` Kısa Adı | Tip | Birim | Kaynak | Tarih | Çözünürlük |",
         "|---|---|---|---|---|---|---|",
         f"| `ilan_no` | `ilan_no` | Metin | Anonim ID | Türetilmiş (`PARSEL_0001`..) | {cfg['study_area']['listing_collection_end']} | Parsel |",
-        f"| `ilan_tarihi` | `ilan_trh` | Tarih | YYYY-AA-GG | Emlak İlanları (Manuel) | Son ~2 ay | Parsel |",
+        f"| `ilan_tarihi` | `ilan_trh` | Tarih | YYYY-AA-GG | Emlak İlanları (Manuel) | {listing_date_range} | Parsel |",
         f"| `latitude` | `latitude` | Sayısal | Derece (°) | WGS84 (`EPSG:4326`) Parsel Merkezi | {cfg['study_area']['listing_collection_end']} | Parsel |",
         f"| `longitude` | `longitude` | Sayısal | Derece (°) | WGS84 (`EPSG:4326`) Parsel Merkezi | {cfg['study_area']['listing_collection_end']} | Parsel |",
         f"| `x` | `x` | Sayısal | Metre (m) | `{crs_proj}` Doğu (Easting) | {cfg['study_area']['listing_collection_end']} | Parsel |",
         f"| `y` | `y` | Sayısal | Metre (m) | `{crs_proj}` Kuzey (Northing) | {cfg['study_area']['listing_collection_end']} | Parsel |",
-        f"| `fiyat_tl` | `fiyat_tl` | Sayısal | TL | Emlak İlanları (Model Girdisi DEĞİL) | Son ~2 ay | Parsel |",
-        f"| `unit_tl_m2` | `unit_m2` | Sayısal | **TL/m² (HEDEF)** | `Fiyat / m²` | Son ~2 ay | Parsel |",
-        f"| `imar_durumu` | `imar_drm` | Kategorik | Sınıf | Emlak İlanları (Manuel) | Son ~2 ay | Parsel |",
-        f"| `m2` | `alan_m2` | Sayısal | m² | Emlak İlanları (Manuel) | Son ~2 ay | Parsel |",
-        f"| `kaks_emsal` | `emsal` | Sayısal | Oran | Emlak İlanları (Manuel) | Son ~2 ay | Parsel |",
-        f"| `gabari` | `gabari` | Sayısal | Metre (m) | Emlak İlanları (Manuel) | Son ~2 ay | Parsel |",
-        f"| `tapu_durumu` | `tapu_drm` | Kategorik | Sınıf | Emlak İlanları (Manuel) | Son ~2 ay | Parsel |",
-        f"| `kimden` | `kimden` | Kategorik | Sınıf | Emlak İlanları (Manuel) | Son ~2 ay | Parsel |",
+        f"| `fiyat_tl` | `fiyat_tl` | Sayısal | TL | Emlak İlanları (Model Girdisi DEĞİL) | {listing_date_range} | Parsel |",
+        f"| `unit_tl_m2` | `unit_m2` | Sayısal | **TL/m² (HEDEF)** | `Fiyat / m²` | {listing_date_range} | Parsel |",
+        f"| `imar_durumu` | `imar_drm` | Kategorik | Sınıf | Emlak İlanları (Manuel) | {listing_date_range} | Parsel |",
+        f"| `m2` | `alan_m2` | Sayısal | m² | Emlak İlanları (Manuel) | {listing_date_range} | Parsel |",
+        f"| `kaks_emsal` | `emsal` | Sayısal | Oran | Emlak İlanları (Manuel) | {listing_date_range} | Parsel |",
+        f"| `gabari` | `gabari` | Sayısal | Metre (m) | Emlak İlanları (Manuel) | {listing_date_range} | Parsel |",
+        f"| `tapu_durumu` | `tapu_drm` | Kategorik | Sınıf | Emlak İlanları (Manuel) | {listing_date_range} | Parsel |",
+        f"| `kimden` | `kimden` | Kategorik | Sınıf | Emlak İlanları (Manuel) | {listing_date_range} | Parsel |",
     ]
 
     raster_dates = {

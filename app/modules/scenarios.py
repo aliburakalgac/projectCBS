@@ -18,14 +18,23 @@ import numpy as np
 import pandas as pd
 
 
+def _prepare_scenario_frame(base_df: pd.DataFrame, max_cells: int = 25_000) -> pd.DataFrame:
+    """Büyük il ızgaralarında bellek ve yanıt süresi için düzgün aralıklı mekânsal alt örnek alır."""
+    if max_cells > 0 and len(base_df) > max_cells:
+        step = max(1, len(base_df) // max_cells)
+        return base_df.iloc[::step].copy()
+    return base_df.copy()
+
+
 def run_zoning_far_scenario(
     model,
     feature_columns: List[str],
     base_df: pd.DataFrame,
     new_emsal: float,
     new_imar: str | None = None,
+    max_cells: int = 25_000,
 ) -> Tuple[pd.DataFrame, Dict[str, float]]:
-    df_sc = base_df.copy()
+    df_sc = _prepare_scenario_frame(base_df, max_cells=max_cells)
     base_preds = np.clip(model.predict(df_sc[feature_columns]), a_min=0.0, a_max=None)
 
     if "kaks_emsal" in df_sc.columns:
@@ -37,7 +46,7 @@ def run_zoning_far_scenario(
     delta = new_preds - base_preds
     pct = np.where(base_preds > 0, (delta / base_preds) * 100.0, 0.0)
 
-    out = base_df[["latitude", "longitude", "x", "y"]].copy()
+    out = df_sc[["latitude", "longitude", "x", "y"]].copy()
     out["base_tl_m2"] = np.round(base_preds, 2)
     out["scenario_tl_m2"] = np.round(new_preds, 2)
     out["delta_tl_m2"] = np.round(delta, 2)
@@ -50,6 +59,8 @@ def run_zoning_far_scenario(
         "mean_delta_pct": round(float(np.mean(pct)), 2),
         "max_delta_tl_m2": round(float(np.max(delta)), 2),
         "affected_count": int(np.sum(np.abs(delta) > 1.0)),
+        "evaluated_cells": int(len(df_sc)),
+        "total_cells": int(len(base_df)),
     }
     return out, summary
 
@@ -61,13 +72,14 @@ def run_new_facility_scenario(
     facility_type: str,
     facility_x: float,
     facility_y: float,
+    max_cells: int = 25_000,
 ) -> Tuple[pd.DataFrame, Dict[str, float]]:
     """
     facility_type: 'transit' (Yeni Metro/Durak) -> 'dist_transit'
                    'park'    (Yeni Park)        -> 'dist_park'
     """
     target_dist_col = "dist_transit" if facility_type == "transit" else "dist_park"
-    df_sc = base_df.copy()
+    df_sc = _prepare_scenario_frame(base_df, max_cells=max_cells)
 
     base_preds = np.clip(model.predict(df_sc[feature_columns]), a_min=0.0, a_max=None)
 
@@ -81,7 +93,7 @@ def run_new_facility_scenario(
     delta = new_preds - base_preds
     pct = np.where(base_preds > 0, (delta / base_preds) * 100.0, 0.0)
 
-    out = base_df[["latitude", "longitude", "x", "y"]].copy()
+    out = df_sc[["latitude", "longitude", "x", "y"]].copy()
     out["base_tl_m2"] = np.round(base_preds, 2)
     out["scenario_tl_m2"] = np.round(new_preds, 2)
     out["delta_tl_m2"] = np.round(delta, 2)
@@ -95,5 +107,7 @@ def run_new_facility_scenario(
         "mean_delta_pct": round(float(np.mean(pct)), 2),
         "max_delta_tl_m2": round(float(np.max(delta)), 2),
         "affected_count": int(np.sum(np.abs(delta) > 1.0)),
+        "evaluated_cells": int(len(df_sc)),
+        "total_cells": int(len(base_df)),
     }
     return out, summary

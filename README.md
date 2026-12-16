@@ -22,7 +22,7 @@ Bu proje, Karabük ilinde **tarla ve arsa** ilanlarının birim fiyatını (`TL/
 
 - **Arazi Alıcıları** için ±%15 makul fiyat kontrolü (*Ucuz / Makul / Pahalı*) ve bütçe/imar bazlı fırsat araması,
 - **Değerleme Uzmanları** için SHAP açıklamalı mekânsal regresyon çıktıları,
-- **Belediyeler ve Vergilendirme** için 60 m ızgara ve mahalle bazlı Arazi Fiyat Endeksi haritaları,
+- **Belediyeler ve Vergilendirme** için 60 m düzenli ızgara tabanlı Arazi Fiyat Endeksi haritaları,
 - **Kamulaştırma ve Planlama** için etkileşimli senaryo simülasyonu (*emsal değişikliği, yeni metro/toplu taşıma durağı veya park ekleme*) sağlar.
 
 > **Yasal Uyarı:** Bu sistemden üretilen tüm değerleme tahminleri yalnızca akademik ve yol gösterici karar destek amaçlıdır; lisanslı bir gayrimenkul değerleme uzmanının resmî ekspertizi değildir.

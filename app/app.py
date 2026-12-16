@@ -59,6 +59,22 @@ def load_gis_engine(crs_geo: str, crs_proj: str) -> LocalGISEngine:
     return LocalGISEngine(PROJECT_ROOT, crs_geo=crs_geo, crs_proj=crs_proj)
 
 
+def _compact_grid_dtypes(grid_df: pd.DataFrame | None) -> pd.DataFrame | None:
+    """Büyük ızgara tablosunun RAM kullanımını düşürmek için sütun tiplerini sıkıştırır."""
+    if grid_df is None or grid_df.empty:
+        return grid_df
+    compact = grid_df.copy()
+    for col in compact.columns:
+        if col in {"row", "col"}:
+            compact[col] = compact[col].astype(np.int32)
+        elif pd.api.types.is_float_dtype(compact[col]):
+            compact[col] = compact[col].astype(np.float32)
+        elif pd.api.types.is_object_dtype(compact[col]) or pd.api.types.is_string_dtype(compact[col]):
+            compact[col] = compact[col].astype("category")
+    return compact
+
+
+@st.cache_resource
 def load_runtime_assets():
     model_path = PROJECT_ROOT / "models" / "active_model.joblib"
     reg_path = PROJECT_ROOT / "models" / "model_registry.json"
@@ -71,7 +87,7 @@ def load_runtime_assets():
     model = joblib.load(model_path)
     registry = json.loads(reg_path.read_text(encoding="utf-8"))
     df = pd.read_csv(base_data_path)
-    grid_df = pd.read_parquet(grid_path) if grid_path.exists() else None
+    grid_df = _compact_grid_dtypes(pd.read_parquet(grid_path)) if grid_path.exists() else None
     return model, registry, df, grid_df
 
 
@@ -164,7 +180,26 @@ def main() -> None:
             if map_out and map_out.get("last_clicked"):
                 clat = float(map_out["last_clicked"]["lat"])
                 clon = float(map_out["last_clicked"]["lng"])
-                if not gis.is_inside_study_area(clat, clon):
+                obj_clicked = map_out.get("last_object_clicked")
+                matched_listing = None
+                if obj_clicked and len(filt_df) > 0:
+                    olat, olon = float(obj_clicked["lat"]), float(obj_clicked["lng"])
+                    if abs(olat - clat) < 1e-4 and abs(olon - clon) < 1e-4:
+                        dists = (filt_df["latitude"] - olat).abs() + (filt_df["longitude"] - olon).abs()
+                        best_idx = dists.idxmin()
+                        if dists.loc[best_idx] < 2e-4:
+                            matched_listing = filt_df.loc[best_idx]
+
+                if matched_listing is not None:
+                    st.info(
+                        f"**Seçilen İlan ({matched_listing['ilan_no']})** — "
+                        f"İmar: **{matched_listing['imar_durumu']}** | Alan: **{matched_listing['m2']:,.0f} m²** | "
+                        f"İstenen: **{matched_listing['unit_tl_m2']:,.0f} TL/m²** | "
+                        f"Model Tahmini: **{matched_listing['predicted_tl_m2']:,.0f} TL/m²** | "
+                        f"Fiyat Endeksi: **{matched_listing['price_index']:.1f}** | "
+                        f"Durum: **{matched_listing['fair_label']}**"
+                    )
+                elif not gis.is_inside_study_area(clat, clon):
                     st.warning("Çalışma alanı içinde bir kara konumu seçin.")
                 else:
                     local_f = gis.extract_point_features(clat, clon)
@@ -280,7 +315,7 @@ def main() -> None:
                 ["Emsal / İmar Değişikliği", "Yeni Metro / Toplu Taşıma İstasyonu Ekle", "Yeni Park / Yeşil Alan Ekle"],
             )
             sc_base = grid_df
-            st.caption("Özet tüm kara ızgarasında hesaplanır. Senaryo haritası temsili hücreleri gösterir.")
+            st.caption("Büyük il ızgaralarında senaryo özeti düzgün aralıklı temsili kara hücreleri (en fazla 25.000 hücre) üzerinde hesaplanır.")
 
             if sc_type == "Emsal / İmar Değişikliği":
                 new_emsal = st.slider("Yeni KAKS (Emsal)", 0.0, 3.0, 1.20, 0.10)

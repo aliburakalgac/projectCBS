@@ -37,7 +37,7 @@ study_area:
   crs_geographic: "EPSG:4326"
   crs_projected: "EPSG:32636"
   grid_resolution_m: 60
-  listing_publication_start: "2026-10-13"
+  listing_publication_start: "2026-11-07"
   listing_publication_end: "2026-12-13"
   listing_collection_start: "2026-12-05"
   listing_collection_end: "2026-12-13"

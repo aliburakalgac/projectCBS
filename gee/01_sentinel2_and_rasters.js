@@ -11,7 +11,7 @@
 // ============================================================================
 
 // --- 1. KULLANICI AYARLARI (Sadece bu 3 satırı değiştirin) ---
-var DISTRICT_NAME = 'Safranbolu';     // Örn: 'Safranbolu', 'Serdivan', 'Basiskele', 'Corlu'
+var DISTRICT_NAME = 'Karabuk';        // Çalışma alanı adı (OSM sınırı aşağıda gömülüdür)
 var UTM_EPSG = 'EPSG:32636';          // 27-30E: EPSG:32635 | 30-36E: EPSG:32636 | 36-42E: EPSG:32637
 var DRIVE_FOLDER = 'CBS_Final_Rasters';
 

@@ -313,12 +313,18 @@ def run_training_pipeline(root: Path) -> None:
         data=X_trans[sample_idx],
         feature_names=feat_names_clean,
     )
-    plt.figure(figsize=(9, 6))
+    plt.figure(figsize=(11.0, 6.4))
     shap.plots.waterfall(exp_single, max_display=12, show=False)
-    plt.title(f"Örnek Parsel SHAP Şelale (Waterfall) Açıklaması ({df.iloc[sample_idx]['ilan_no']})", fontsize=10.5, fontweight="bold")
+    fig_wf = plt.gcf()
+    lo, hi = fig_wf.axes[0].get_xlim()
+    span = max(hi - lo, 1.0)
+    new_xlim = (lo - span * 0.24, hi + span * 0.06)
+    for ax_wf in fig_wf.axes:
+        ax_wf.set_xlim(new_xlim)
+    fig_wf.suptitle(f"Örnek Parsel SHAP Şelale (Waterfall) Açıklaması ({df.iloc[sample_idx]['ilan_no']})", fontsize=11, fontweight="bold", y=1.02)
     plt.tight_layout()
     plt.savefig(fig_dir / "shap_waterfall_sample.png", dpi=300, bbox_inches="tight")
-    plt.close()
+    plt.close(fig_wf)
 
     print(f"[OK] Tüm SHAP grafikleri kaydedildi: {fig_dir}")
 
