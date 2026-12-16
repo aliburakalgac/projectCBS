@@ -41,15 +41,15 @@ def evaluate_fair_price(asking_total_tl: float, area_m2: float, predicted_tl_m2:
     if diff_pct < -tolerance_pct:
         label = "Ucuz"
         color = "#2E7D32"
-        badge = "🟢 UCUZ (Fırsat / Piyasa Altı)"
+        badge = "UCUZ (Fırsat / Piyasa Altı)"
     elif diff_pct <= tolerance_pct:
         label = "Makul"
         color = "#F9A825"
-        badge = "🟡 MAKUL (Piyasa Değerinde)"
+        badge = "MAKUL (Piyasa Değerinde)"
     else:
         label = "Pahalı"
         color = "#C62828"
-        badge = "🔴 PAHALI (Piyasa Üstü)"
+        badge = "PAHALI (Piyasa Üstü)"
 
     return {
         "asking_tl_m2": round(asking_tl_m2, 2),

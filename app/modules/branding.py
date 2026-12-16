@@ -1,6 +1,6 @@
 """
 Her sayfada zorunlu proje başlığı, tüm grup üyelerinin adları,
-Danışman adı ve resmî ekspertiz olmadığına dair yasal uyarı bileşeni.
+Danışman adı ve isteğe bağlı altlık harita kontrolü bileşeni.
 (BSM419 / CME434 Yönerge Sayfa 4–5 Zorunlu Kuralı)
 """
 
@@ -26,8 +26,8 @@ def load_project_config() -> Dict[str, Any]:
 
 def render_branding_and_controls() -> Tuple[Dict[str, Any], bool]:
     """
-    Uygulamanın her sayfasında görünür olan üst başlık, ekip/danışman künyesi,
-    yasal uyarı ve çevrimiçi/çevrimdışı altlık harita anahtarını çizer.
+    Kenar çubuğu olmadan her görünümde proje başlığını, ekip ve danışman
+    künyesini ve isteğe bağlı çevrimiçi altlık harita anahtarını çizer.
     Döndürür: (config_dict, use_online_basemap)
     """
     cfg = load_project_config()
@@ -35,10 +35,15 @@ def render_branding_and_controls() -> Tuple[Dict[str, Any], bool]:
     members = cfg.get("team_members", [])
     member_names = ", ".join(m["name"] for m in members) if members else "Belirtilmedi"
 
-    # Sabit Üst Başlık ve Künye Şeridi (Her sekmede/sayfada görünür)
     st.markdown(
         f"""
-        <div style="background:linear-gradient(90deg,#1B5E20,#2E7D32);padding:14px 20px;border-radius:10px;color:white;margin-bottom:12px;">
+        <style>
+            section[data-testid="stSidebar"],
+            div[data-testid="collapsedControl"] {{
+                display: none !important;
+            }}
+        </style>
+        <div style="background:linear-gradient(90deg,#1B5E20,#2E7D32);padding:14px 20px;border-radius:10px;color:white;margin-bottom:10px;">
             <h2 style="margin:0;color:white;font-size:1.35rem;">{proj['title']}</h2>
             <p style="margin:4px 0 0 0;font-size:0.9rem;opacity:0.95;">
                 <b>{proj['course_code_primary']} / {proj['course_code_secondary']} {proj['course_name']}</b> — {proj['department']}, {proj['university']}<br/>
@@ -49,31 +54,20 @@ def render_branding_and_controls() -> Tuple[Dict[str, Any], bool]:
         unsafe_allow_html=True,
     )
 
-    st.info(f"⚠️ {proj['disclaimer']}")
-
-    # Sol Kenar Çubuğu (Sidebar): Künye + Altlık Harita Anahtarı (Bağımsız Arka Uç)
-    with st.sidebar:
-        st.markdown(f"### {proj['course_code_primary']} / {proj['course_code_secondary']} Web CBS")
-        st.markdown(f"**Çalışma Alanı:** {cfg['study_area']['district']} / {cfg['study_area']['province']}")
-        st.markdown(f"**{proj['advisor']}**")
-        st.markdown("**Proje Ekibi:**")
-        for m in members:
-            st.markdown(f"- {m['name']}")
-
-        st.divider()
-        st.markdown("### Harita Katmanı Ayarı")
+    c_area, c_base = st.columns([3, 1.4])
+    with c_area:
+        st.caption(f"Çalışma Alanı: {cfg['study_area']['district']} / {cfg['study_area']['province']} ({cfg['study_area']['crs_projected']})")
+    with c_base:
         use_online_basemap = st.toggle(
             "Çevrimiçi Altlık Harita (İsteğe Bağlı)",
             value=False,
-            help=(
-                "Kapatıldığında sistem hiçbir harici harita sunucusuna bağlanmadan "
-                "yalnızca arka uçtaki yerel ilçe sınırı, mahalleler, yollar ve tahmin katmanlarıyla çalışır."
-            ),
+            help="Kapalıyken sistem harici harita sunucusuna bağlanmadan yalnızca yerel CBS katmanlarıyla çalışır.",
         )
-        if not use_online_basemap:
-            st.success("Çevrimdışı Mod Aktif: Yalnızca yerel CBS katmanları kullanılıyor.")
-
-        st.divider()
-        st.caption(proj["disclaimer"])
 
     return cfg, use_online_basemap
+
+
+def render_footer_note(cfg: Dict[str, Any]) -> None:
+    """Yönerge Sayfa 4 gereği sonuçların resmî ekspertiz olmadığını belirten sade alt not."""
+    st.divider()
+    st.caption(f"Bilgilendirme: {cfg['project']['disclaimer']}")

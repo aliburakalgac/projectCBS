@@ -566,7 +566,7 @@ def build_report(root: Path) -> None:
                 f"{ts['max_delta_tl_m2']:+,.0f} TL/m² olarak hesaplanmıştır."
             )
 
-    add_heading_styled(doc, "6.3. Kısıtlar ve Yasal Uyarı", level=2)
+    add_heading_styled(doc, "6.3. Kısıtlar ve Bilgilendirme", level=2)
     doc.add_paragraph(
         "Bulgular satış işlemi gerçekleşmiş tapu bedellerine değil, kamuya açık ilan teklif fiyatlarına dayanır. "
         "Pazarlık payı, eksik emsal/gabari kayıtları ve parsel konumunun ilan haritasındaki hassasiyeti tahmin "

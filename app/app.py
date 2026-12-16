@@ -25,7 +25,7 @@ PROJECT_ROOT = APP_DIR.parent
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
-from modules.branding import render_branding_and_controls
+from modules.branding import render_branding_and_controls, render_footer_note
 from modules.local_gis import LocalGISEngine
 from modules.valuation import (
     assign_value_classes,
@@ -49,8 +49,8 @@ from modules.map_views import (
 
 st.set_page_config(
     page_title="CBS & ML Arsa Değerleme Karar Destek Sistemi",
-    page_icon="🗺️",
     layout="wide",
+    initial_sidebar_state="collapsed",
 )
 
 
@@ -130,17 +130,17 @@ def main() -> None:
 
     active_info = registry["history"][-1]
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Aktif Model Sürümü", f"{active_info['version']} ({active_info['model_name']})")
+    k1.metric("Aktif Model Sürümü", active_info["version"])
     k2.metric("Mekânsal CV R² / RMSE", f"{active_info['r2_spatial_cv']:.3f} | {active_info['rmse_tl_m2']:,.0f} TL/m²")
     k3.metric("Kayıtlı Parsel Sayısı", f"{len(df):,}")
     k4.metric("Çalışma Alanı Medyanı (Endeks=100)", f"{median_tl_m2:,.0f} TL/m²")
 
     tab1, tab2, tab3, tab4, tab5 = st.tabs([
-        "🗺️ 1. Harita & Konum Sorgulama",
-        "💰 2. Makul Fiyat & Fırsat Arama",
-        "📊 3. Fiyat Endeksi & Senaryo Analizi",
-        "🔄 4. Veri Yükle & Modeli Güncelle",
-        "📥 5. Dışa Aktarım & Model Açıklaması (SHAP)",
+        "1. Harita & Konum Sorgulama",
+        "2. Makul Fiyat & Fırsat Arama",
+        "3. Fiyat Endeksi & Senaryo Analizi",
+        "4. Veri Yükle & Modeli Güncelle",
+        "5. Dışa Aktarım & Model Açıklaması (SHAP)",
     ])
 
     # =========================================================================
@@ -231,7 +231,7 @@ def main() -> None:
                 pick_id = st.selectbox("İlan Seçin", df["ilan_no"].tolist())
                 row = df[df["ilan_no"] == pick_id].iloc[0]
                 fp = evaluate_fair_price(float(row["fiyat_tl"]), float(row["m2"]), float(row["predicted_tl_m2"]), tol_pct)
-                st.markdown(f"### {fp['badge']}")
+                st.markdown(f"<h3 style='color:{fp['color']};margin:0.2rem 0;'>{fp['badge']}</h3>", unsafe_allow_html=True)
                 st.write(f"- **İstenen Birim Fiyat:** {fp['asking_tl_m2']:,.0f} TL/m² (Toplam: {row['fiyat_tl']:,.0f} TL)")
                 st.write(f"- **Model Tahmini:** {fp['predicted_tl_m2']:,.0f} TL/m² (Toplam: {fp['predicted_total_tl']:,.0f} TL)")
                 st.write(f"- **Sapma:** `{fp['diff_pct']:+.2f}%` ({fp['diff_total_tl']:+,.0f} TL)")
@@ -255,7 +255,7 @@ def main() -> None:
                     })
                     pred_info = predict_single(model, feat_cols, lf, median_tl_m2)
                     fp = evaluate_fair_price(ask_tl, m2_in, pred_info["predicted_tl_m2"], tol_pct)
-                    st.markdown(f"### {fp['badge']}")
+                    st.markdown(f"<h3 style='color:{fp['color']};margin:0.2rem 0;'>{fp['badge']}</h3>", unsafe_allow_html=True)
                     st.write(f"- **İstenen:** {fp['asking_tl_m2']:,.0f} TL/m² | **Tahmin:** {fp['predicted_tl_m2']:,.0f} TL/m² | **Sapma:** `{fp['diff_pct']:+.2f}%`")
 
         with col_search:
@@ -364,9 +364,9 @@ def main() -> None:
         csv_tpl = PROJECT_ROOT / "templates" / "yeni_ilan_sablonu.csv"
         gj_tpl = PROJECT_ROOT / "templates" / "yeni_ilan_sablonu.geojson"
         if csv_tpl.exists():
-            t_col1.download_button("📄 Örnek CSV Şablonunu İndir", csv_tpl.read_bytes(), "yeni_ilan_sablonu.csv", "text/csv")
+            t_col1.download_button("Örnek CSV Şablonunu İndir", csv_tpl.read_bytes(), "yeni_ilan_sablonu.csv", "text/csv")
         if gj_tpl.exists():
-            t_col2.download_button("🗺️ Örnek GeoJSON Şablonunu İndir", gj_tpl.read_bytes(), "yeni_ilan_sablonu.geojson", "application/geo+json")
+            t_col2.download_button("Örnek GeoJSON Şablonunu İndir", gj_tpl.read_bytes(), "yeni_ilan_sablonu.geojson", "application/geo+json")
 
         uploaded = st.file_uploader("Şablona uygun CSV veya GeoJSON yükleyin", type=["csv", "geojson", "json"])
         if uploaded is not None:
@@ -380,12 +380,12 @@ def main() -> None:
                     st.warning(w)
                 if val_errs:
                     for e in val_errs:
-                        st.error(f"❌ Doğrulama Hatası: {e}")
+                        st.error(f"Doğrulama Hatası: {e}")
                 else:
-                    st.success(f"✅ {len(enriched_df)} yeni ilan tüm sütun ve ilçe sınırı koordinat doğrulamalarından geçti!")
+                    st.success(f"{len(enriched_df)} yeni ilan tüm sütun ve ilçe sınırı koordinat doğrulamalarından geçti.")
                     st.dataframe(enriched_df.head(10), width="stretch")
 
-                    if st.button("🚀 Yüklenen Verilerle Modeli Yeniden Eğit ve Haritaları Güncelle", type="primary"):
+                    if st.button("Yüklenen Verilerle Modeli Yeniden Eğit ve Haritaları Güncelle", type="primary"):
                         try:
                             with st.spinner("Model ve fiyat endeksi güncelleniyor…"):
                                 updated = retrain_active_model(
@@ -420,7 +420,7 @@ def main() -> None:
         st.subheader("Değerleme Sonuçlarını İndir ve Model Şeffaflığını İncele")
         d1, d2 = st.columns(2)
         d1.download_button(
-            "📥 Tüm Parsel Değerleme Sonuçlarını İndir (CSV)",
+            "Tüm Parsel Değerleme Sonuçlarını İndir (CSV)",
             df[["ilan_no", "imar_durumu", "m2", "fiyat_tl", "latitude", "longitude",
                 "unit_tl_m2", "predicted_tl_m2", "price_index", "fair_label"]].to_csv(index=False).encode("utf-8-sig"),
             "degerleme_sonuclari.csv",
@@ -446,7 +446,7 @@ def main() -> None:
             ],
         }, ensure_ascii=False, indent=2)
         d2.download_button(
-            "🗺️ Tüm Parsel Değerleme Sonuçlarını İndir (GeoJSON)",
+            "Tüm Parsel Değerleme Sonuçlarını İndir (GeoJSON)",
             geojson_str.encode("utf-8"),
             "degerleme_sonuclari.geojson",
             "application/geo+json",
@@ -466,6 +466,8 @@ def main() -> None:
                 sc1.image(str(shap_bee), caption="SHAP Öznitelik Etki Dağılımı (Beeswarm)")
             if shap_bar.exists():
                 sc2.image(str(shap_bar), caption="SHAP Ortalama Mutlak Önem Sırası")
+
+    render_footer_note(cfg)
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@
 | Ad soyad | Öğrenci numarası |
 |---|---|
 | Ali Burak ALGAÇ | 2110206022 |
+| Mustafa BAKIR | 2210205058 |
 
 - [GitHub deposu](https://github.com/aliburakalgac/projectCBS)
 - [Canlı uygulama](https://aliburakalgac-projectcbs-appapp-p5s9no.streamlit.app/)
@@ -25,7 +26,7 @@ Bu proje, Karabük ilinde **tarla ve arsa** ilanlarının birim fiyatını (`TL/
 - **Belediyeler ve Vergilendirme** için 60 m düzenli ızgara tabanlı Arazi Fiyat Endeksi haritaları,
 - **Kamulaştırma ve Planlama** için etkileşimli senaryo simülasyonu (*emsal değişikliği, yeni metro/toplu taşıma durağı veya park ekleme*) sağlar.
 
-> **Yasal Uyarı:** Bu sistemden üretilen tüm değerleme tahminleri yalnızca akademik ve yol gösterici karar destek amaçlıdır; lisanslı bir gayrimenkul değerleme uzmanının resmî ekspertizi değildir.
+> **Bilgilendirme:** Bu sistemden üretilen tüm değerleme tahminleri yalnızca yol gösterici amaçlıdır; lisanslı bir gayrimenkul değerleme uzmanının resmî ekspertizi değildir.
 
 ---
 

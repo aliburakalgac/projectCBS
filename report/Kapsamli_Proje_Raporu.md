@@ -2,7 +2,7 @@
 
 - **Ders:** BSM419 / CME434 Coğrafi Bilgi Sistemleri — Bilgisayar Mühendisliği Bölümü, Karabük Üniversitesi
 - **Danışman: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab**
-- **Proje Ekibi:** Ali Burak ALGAÇ (`2110206022`)
+- **Proje Ekibi:** Ali Burak ALGAÇ (`2110206022`), Mustafa BAKIR (`2210205058`)
 - **Çalışma Alanı:** İl geneli / Karabük
 - **GitHub:** https://github.com/aliburakalgac/projectCBS | **Zenodo DOI:** 10.5281/zenodo.25208405 | **Canlı Sistem:** https://aliburakalgac-projectcbs-appapp-p5s9no.streamlit.app/
 
@@ -17,6 +17,7 @@ Karar Destek için CBS ve Makine Öğrenmesi Tabanlı Arsa Değerleme Sistemi
 
 Proje Ekibi:
 Ali Burak ALGAÇ — Öğrenci No: 2110206022
+Mustafa BAKIR — Öğrenci No: 2210205058
 
 Danışman: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab
 
@@ -150,11 +151,11 @@ Aktif modelin 362 Karabük ilanı üzerindeki ±%15 makul fiyat değerlendirmesi
 
 Örnek Senaryo Sonuçları: (1) Emsal/İmar değişikliği senaryosunda (Konut → Ticari, KAKS = 1.20; 15,140 temsili kara hücresi) ortalama tahmini değer 950 TL/m²’den 1,706 TL/m²’ye (+101.0%, maks. artış +962 TL/m²) yükselmiştir. (2) Çalışma alanı merkezinde yeni bir toplu taşıma durağı eklenmesi senaryosunda yakın çevredeki 289 hücre etkilenmiş ve en yüksek yerel artış +530 TL/m² olarak hesaplanmıştır.
 
-### 6.3. Kısıtlar ve Yasal Uyarı
+### 6.3. Kısıtlar ve Bilgilendirme
 
 Bulgular satış işlemi gerçekleşmiş tapu bedellerine değil, kamuya açık ilan teklif fiyatlarına dayanır. Pazarlık payı, eksik emsal/gabari kayıtları ve parsel konumunun ilan haritasındaki hassasiyeti tahmin belirsizliğini etkiler. Emsal ve yeni altyapı senaryoları eğitilmiş modelin kesitsel duyarlılığını yansıtır; doğrudan nedensel etki ölçümü olarak yorumlanmamalıdır.
 
-Yasal Uyarı: Bu sistemden üretilen arsa değer tahminleri ve fiyat endeksleri yalnızca akademik karar destek ve yol gösterme amaçlıdır; SPK lisanslı bir gayrimenkul değerleme uzmanının resmî ekspertiz raporu yerine geçmez.
+Bu sistemden üretilen arsa değer tahminleri ve fiyat endeksleri yalnızca yol göstericidir; lisanslı bir değerleme uzmanının resmî ekspertizi değildir.
 
 ## 7. Kaynakça ve Özel Rapor Eki
 

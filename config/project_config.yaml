@@ -15,9 +15,8 @@ project:
   advisor_name_only: "Dr. Öğr. Üyesi Sohaib K. M. Abujayyab"
   deadline: "2026-12-20"
   disclaimer: >-
-    Yasal Uyarı: Bu sistemden üretilen arsa değer tahminleri ve fiyat endeksleri
-    yalnızca akademik karar destek ve yol gösterme amaçlıdır; SPK lisanslı bir
-    gayrimenkul değerleme uzmanının resmî ekspertiz raporu yerine geçmez.
+    Bu sistemden üretilen arsa değer tahminleri ve fiyat endeksleri
+    yalnızca yol göstericidir; lisanslı bir değerleme uzmanının resmî ekspertizi değildir.
 
 # En fazla 4 üye (Ad Soyad ve Öğrenci No bilgilerini buradan güncelleyin)
 team_members:
@@ -25,6 +24,10 @@ team_members:
     student_id: "2110206022"
     zenodo_name: "ALGAÇ, Ali Burak"
     role: "Veri & Kalite Sorumlusu"
+  - name: "Mustafa BAKIR"
+    student_id: "2210205058"
+    zenodo_name: "BAKIR, Mustafa"
+    role: "Modelleme & Web CBS Sorumlusu"
 
 # Çalışma alanı Karabük ilinin tamamı.
 study_area:
